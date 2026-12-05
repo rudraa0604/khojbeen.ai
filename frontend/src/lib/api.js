@@ -225,7 +225,7 @@ export const api = {
   },
 
   // Items API
-  getItems: async ({ type, category, location, q, date_from, date_to, status, page = 1, size = 20 } = {}) => {
+  getItems: async ({ type, category, location, q, date_from, date_to, status, campus_id, include_all_colleges, all_campuses, page = 1, size = 20 } = {}) => {
     const params = new URLSearchParams();
     if (type && type !== 'all') params.append('type', type);
     if (category && category !== 'All') params.append('category', category);
@@ -234,6 +234,9 @@ export const api = {
     if (date_from) params.append('date_from', date_from);
     if (date_to) params.append('date_to', date_to);
     if (status && status !== 'All') params.append('status', status);
+    if (campus_id && campus_id !== 'all') params.append('campus_id', campus_id);
+    if (include_all_colleges) params.append('include_all_colleges', 'true');
+    if (all_campuses) params.append('all_campuses', 'true');
     params.append('page', page);
     params.append('size', size);
 
@@ -651,6 +654,16 @@ export const api = {
     params.append('owner_contact', ownerContact);
     const res = await fetch(`${API_BASE_URL}/api/my-items/${id}?${params.toString()}`, {
       method: 'DELETE',
+    });
+    return handleResponse(res);
+  },
+
+  reportMyItemLost: async (id, ownerContact, location = 'Library') => {
+    const params = new URLSearchParams();
+    params.append('owner_contact', ownerContact);
+    if (location) params.append('location', location);
+    const res = await fetch(`${API_BASE_URL}/api/my-items/${id}/report-lost?${params.toString()}`, {
+      method: 'POST',
     });
     return handleResponse(res);
   },

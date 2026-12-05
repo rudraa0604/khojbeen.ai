@@ -51,6 +51,22 @@ def run_migrations():
                     conn.execute(text("ALTER TABLE campuses ADD COLUMN announcement TEXT"))
                 if "is_active" not in cols:
                     conn.execute(text("ALTER TABLE campuses ADD COLUMN is_active BOOLEAN DEFAULT 1"))
+
+            if "claims" in table_names:
+                cols = [c["name"] for c in inspector.get_columns("claims")]
+                claim_migrations = [
+                    ("claimant_department", "VARCHAR(100)"),
+                    ("secret_question", "VARCHAR(255)"),
+                    ("secret_answer", "VARCHAR(255)"),
+                    ("claimant_answer", "VARCHAR(255)"),
+                    ("proof_image", "VARCHAR(255)"),
+                    ("handover_code", "VARCHAR(10)"),
+                    ("handover_status", "VARCHAR(30) DEFAULT 'pending'"),
+                    ("wrong_code_attempts", "INTEGER DEFAULT 0"),
+                ]
+                for col_name, col_def in claim_migrations:
+                    if col_name not in cols:
+                        conn.execute(text(f"ALTER TABLE claims ADD COLUMN {col_name} {col_def}"))
             conn.commit()
     except Exception as e:
         print(f"Migration warning: {e}")
